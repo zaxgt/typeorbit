@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typeorbit · Make a poster in minutes.</title>
+<style>
+*{box-sizing:border-box}body{--a:#f79ed1;margin:0;color:#f5f5f7;background:#101114;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1160px,93%);margin:0 auto 32px}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:82px;border-bottom:1px solid #ffffff20}header strong{letter-spacing:-1px;font-size:23px}
+em{display:inline-block;width:17px;height:20px;background:var(--a);border-radius:60% 10%;margin:0 12px 0 3px;box-shadow:-5px 0 0 #ffffff60}
+a{color:inherit;text-decoration:none}a:hover{color:var(--a)}h1{font-size:clamp(26px,3.8vw,48px);letter-spacing:-.05em;line-height:1.04;margin:36px 0 27px}
+article{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:20px;align-items:start}
+section,aside{background:#1b1c21;border:1px solid #ffffff16;border-radius:20px;overflow:hidden}
+section{min-height:470px;display:grid;align-content:center;justify-items:center;padding:24px}
+aside{padding:22px;display:grid;gap:17px}small,footer,header a{color:#acafba;font-size:13px}footer{margin-top:20px}footer span{max-width:85%}
+button,input,textarea,select{font:inherit;color:inherit;accent-color:var(--a);min-width:0}button,select,input:not([type=range],[type=checkbox],[type=file]),textarea{background:#272931;border:1px solid #ffffff1e;border-radius:10px;padding:10px 12px}
+button{font-weight:600;cursor:pointer}button:hover,select:hover{border-color:var(--a)}button:active{transform:translateY(1px)}button:disabled{opacity:.42;cursor:default}
+.primary,button[aria-pressed=true]{background:var(--a);color:#111319}input,textarea,select{width:100%}input[type=checkbox]{width:auto}input[type=color]{height:47px}input[type=range]{margin:12px 0 0}label{font-size:14px;display:block}label>input:not([type=checkbox]),label>select{margin-top:7px}output{color:var(--a);float:right}
+.row>*{flex:1}canvas,svg{max-width:100%;height:auto;display:block}textarea{resize:vertical;min-height:95px;font:14px/1.55 monospace}#msg{overflow-wrap:anywhere}input[type=file]{font-size:13px}::file-selector-button{background:#373945;border:0;border-radius:7px;padding:10px;color:white;cursor:pointer;margin-right:10px}
+@media(max-width:760px){article{grid-template-columns:1fr}section{min-height:0;padding:14px}header{height:64px}h1{margin:22px 0}aside{padding:16px}footer{align-items:flex-start}}
+canvas{max-height:70vh;object-fit:contain;box-shadow:0 12px 30px #0005}section{background:#26262c}
+</style>
+<main><header><strong><em></em>Typeorbit</strong><a href="https://github.com/zaxgt/typeorbit">Source ↗</a></header>
+<h1>Make a poster in minutes.</h1>
+<article><section><canvas width="1600" height="2000" id="poster"></canvas></section><aside><label>Headline<textarea maxlength="150" rows="3" id="headline">NIGHT
+SHIFT</textarea></label><label>Caption<input id="caption" maxlength="64" value="STOCKHOLM     /     23:00     /     VOL. 07"></label>
+<div class="row"><label>Paper<input type="color" id="paper" value="#191228"></label><label>Ink<input type="color" id="ink" value="#ffc7ec"></label></div>
+<label>Composition<select id="style"><option>Orbit</option><option>Echo</option><option>Strata</option></select></label><label>Type<select id="face"><option>Arial</option><option>Georgia</option><option>monospace</option></select></label><label>Rotation<input id="turn" type="range" min="-90" max="90" value="26"></label><button id="mix">Shuffle design</button><button class="primary" id="save">Export poster ↓</button><small role="status" id="msg"></small></aside></article>
+<footer><span>Enter up to five lines. Change the lettering, choose a composition and rotate the artwork without rotating your title.</span><a href="https://github.com/zaxgt">zaxgt ↗</a></footer></main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const say=text=>$('msg').textContent=text
+function save(blob,ext){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download='typeorbit.'+ext;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function png(canvas){canvas.toBlob(blob=>blob?save(blob,'png'):say('Export failed. Try a smaller image.'))}
+
+const art=$('poster'),g=art.getContext('2d')
+function draw(){
+ const fg=$('ink').value,bg=$('paper').value,style=$('style').selectedIndex
+ const type=$('face').value,lines=$('headline').value.split('\n').slice(0,5)
+ g.fillStyle=bg;g.fillRect(0,0,1600,2000)
+ g.save();g.translate(800,1250);g.rotate(+$('turn').value*Math.PI/180)
+ g.strokeStyle=fg;g.fillStyle=fg
+ if(style===0){
+  g.lineWidth=7
+  for(let i=0;i<60;i++){
+   g.beginPath();g.ellipse(0,0,680-i*4,195+i*1.6,i*.034,0,Math.PI*2);g.stroke()
+  }
+ }else if(style===1){
+  g.textAlign='center';g.font='900 205px '+type;g.lineWidth=3
+  for(let i=0;i<13;i++)g.strokeText(lines[0],0,i*90-495,1430)
+ }else{
+  for(let i=-21;i<=21;i++){
+   g.beginPath()
+   g.moveTo(-810,i*27);g.bezierCurveTo(-270,-780-i*15,270,780+i*15,810,i*27)
+   g.lineWidth=11+6*Math.cos(i*.35);g.stroke()
+  }
+ }
+ g.restore()
+ g.fillStyle=bg;g.fillRect(0,0,1600,772);g.fillRect(0,1820,1600,180)
+ g.fillStyle=fg;g.fillRect(73,80,1454,6);g.fillRect(73,1840,1454,6)
+ const size=Math.min(635/lines.length,530)
+ g.font='900 '+size+'px '+type
+ lines.forEach((s,i)=>g.fillText(s,62,132+size*(i+.83),1472))
+ g.font='bold 45px monospace';g.fillText($('caption').value,73,1940,1440)
+ say(lines.length===5&&$('headline').value.split('\n').length>5?'Only the first five lines appear.':'1600 × 2000 px · 4:5')
+}
+$('mix').onclick=()=>{
+ const pairs=[['#ff472c','#14131d'],['#edefdd','#2114e7'],['#1b3529','#daff58'],['#161229','#ffaee3'],['#fad172','#352315']]
+ const pair=pairs[Math.floor(Math.random()*pairs.length)]
+ $('paper').value=pair[0];$('ink').value=pair[1];$('turn').value=Math.random()*180-90
+ $('style').selectedIndex=($('style').selectedIndex+1)%3;draw()
+}
+$('save').onclick=()=>png(art);document.oninput=draw;draw()
+</script></html>
